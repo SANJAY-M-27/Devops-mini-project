@@ -26,8 +26,20 @@ jobs:
         run: npm install
         working-directory: ./problemx
 
+      - name: Check Docker Hub Username
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ]; then
+            echo "DOCKERHUB_USERNAME secret is empty"
+            exit 1
+          fi
+          echo "Docker Hub username secret is available"
+
       - name: Build Docker Image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/devops-mini-project:latest .
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: docker build -t "$DOCKERHUB_USERNAME/devops-mini-project:latest" .
         working-directory: ./problemx
 
       - name: Login to Docker Hub
@@ -37,4 +49,6 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push Docker Image
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/devops-mini-project:latest
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: docker push "$DOCKERHUB_USERNAME/devops-mini-project:latest"
